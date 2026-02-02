@@ -1,0 +1,106 @@
+name: Session Completed
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  check-completion:
+    runs-on: ubuntu-latest
+    # Only run on session PRs (branches starting with sessions/)
+    if: startsWith(github.head_ref, 'sessions/')
+
+    steps:
+      - name: Check if all checkboxes are complete
+        id: check
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            let body = pr.body || '';
+
+            // Strip code blocks and inline code to avoid matching examples
+            body = body.replace(/```[\s\S]*?```/g, '');
+            body = body.replace(/`[^`]+`/g, '');
+
+            // Find all checkboxes in the PR description
+            const uncheckedPattern = /- \[ \]/g;
+            const checkedPattern = /- \[x\]/gi;
+
+            const uncheckedMatches = body.match(uncheckedPattern) || [];
+            const checkedMatches = body.match(checkedPattern) || [];
+
+            const totalCheckboxes = uncheckedMatches.length + checkedMatches.length;
+            const uncheckedCount = uncheckedMatches.length;
+
+            console.log(`Found ${totalCheckboxes} checkbox(es) in PR description`);
+            console.log(`  ✅ Checked: ${checkedMatches.length}`);
+            console.log(`  ⬜ Unchecked: ${uncheckedCount}`);
+
+            const allChecked = totalCheckboxes > 0 && uncheckedCount === 0;
+
+            // Check if label already exists
+            const hasLabel = pr.labels.some(label => label.name === 'session_completed');
+
+            console.log('All checkboxes checked:', allChecked);
+            console.log('Is draft:', pr.draft);
+            console.log('Has label:', hasLabel);
+
+            core.setOutput('allChecked', allChecked);
+            core.setOutput('isDraft', pr.draft);
+            core.setOutput('hasLabel', hasLabel);
+
+      - name: Add session_completed label
+        if: steps.check.outputs.allChecked == 'true' && steps.check.outputs.hasLabel == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              labels: ['session_completed']
+            });
+
+            console.log(`Added session_completed label to PR #${prNumber}`);
+
+      - name: Convert draft to ready
+        if: steps.check.outputs.allChecked == 'true' && steps.check.outputs.isDraft == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+
+            // Use GraphQL to convert draft PR to ready
+            // REST API doesn't support this operation
+            const query = `
+              mutation($pullRequestId: ID!) {
+                markPullRequestReadyForReview(input: {pullRequestId: $pullRequestId}) {
+                  pullRequest {
+                    isDraft
+                  }
+                }
+              }
+            `;
+
+            await github.graphql(query, {
+              pullRequestId: context.payload.pull_request.node_id
+            });
+
+            console.log(`Converted PR #${prNumber} from draft to ready for review`);
+
+      - name: Add completion comment
+        if: steps.check.outputs.allChecked == 'true' && (steps.check.outputs.isDraft == 'true' || steps.check.outputs.hasLabel == 'false')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              body: '🎉 **Session Complete!**\n\nAll journey stages have been completed:\n- ✅ Discovery questions answered\n- ✅ User stories generated\n- ✅ Implementation scope planned\n- ✅ Port environment built\n\nThis PR is now ready for review.'
+            });

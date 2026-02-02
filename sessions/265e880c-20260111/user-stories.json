@@ -1,0 +1,412 @@
+{
+  "session_id": "265e880c-20260111",
+  "company_name": "Acme Inc",
+  "generated_at": "2026-01-11T14:30:00Z",
+  "discovery_summary": {
+    "tech_stack": ["AWS", "GitHub", "Jira"],
+    "primary_pain_points": [
+      "Difficulty tracking and managing the proliferation of AI agents",
+      "Slow code reviews and high dependency on the DevOps team to ship",
+      "Need to reduce lead time by resolving technical bugs within AI agent workflows"
+    ],
+    "stakeholders": ["Engineering Leadership", "DevOps Team", "Development Teams"],
+    "matched_solutions": [
+      "Agentic Work Management",
+      "Engineering Intelligence",
+      "Resource Management",
+      "Autonomous Ticket Resolution"
+    ]
+  },
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "AI Agent Catalog with Ownership and Health Status",
+      "story": "As a platform engineer managing AI agents, I want a centralized catalog showing all deployed agents with their owners, dependencies, and health status so that I can reduce time to identify failing agents from 30 minutes to under 2 minutes",
+      "addresses_pain": "Difficulty tracking and managing the proliferation of AI agents",
+      "port_solution": "Agentic Work Management",
+      "impact": "High",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Time to Identify Agent Issues",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "93%",
+          "description": "Reduce time to identify failing agents from 30 minutes to under 2 minutes"
+        },
+        {
+          "metric": "Agent Ownership Coverage",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "100%",
+          "description": "Increase agents with assigned owners from ~60% to 100%"
+        }
+      ],
+      "prerequisites": ["GitHub integration for agent code discovery", "Basic team structure in Port"]
+    },
+    {
+      "id": "US-002",
+      "title": "DORA Metrics Dashboard for Lead Time Visibility",
+      "story": "As an engineering director, I want a real-time dashboard showing lead time for changes, deployment frequency, and change failure rate across all teams so that I can identify workflow bottlenecks and track our 6-month goal of reducing lead time",
+      "addresses_pain": "Need to reduce lead time by resolving technical bugs within AI agent workflows",
+      "port_solution": "Engineering Intelligence",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Lead Time for Changes",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "50%",
+          "description": "Reduce lead time from commit to production, targeting 50% improvement within 6 months"
+        },
+        {
+          "metric": "Visibility into Bottlenecks",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "100%",
+          "description": "Real-time visibility replaces manual quarterly reporting"
+        }
+      ],
+      "prerequisites": ["GitHub integration for commit tracking", "CI/CD pipeline visibility (GitHub Actions)", "Jira integration for deployment tracking"]
+    },
+    {
+      "id": "US-003",
+      "title": "Self-Service AWS Resource Provisioning for Developers",
+      "story": "As a backend developer, I want to self-service provision AWS resources (RDS, S3, Lambda) with one click so that I can start testing features within 10 minutes instead of waiting 2-3 days for the DevOps team",
+      "addresses_pain": "High dependency on the DevOps team to ship",
+      "port_solution": "Resource Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Time to Provision AWS Resources",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "99%",
+          "description": "Reduce provisioning time from 2-3 days to 10 minutes"
+        },
+        {
+          "metric": "DevOps Ticket Volume",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "70%",
+          "description": "Reduce infrastructure provisioning tickets by 70%"
+        }
+      ],
+      "prerequisites": ["AWS integration", "Terraform or CloudFormation templates", "Approval workflow for production resources"]
+    },
+    {
+      "id": "US-004",
+      "title": "PR Cycle Time Tracking and Bottleneck Analysis",
+      "story": "As a development team lead, I want visibility into PR cycle times (open to merge) with breakdown by review stages so that I can identify why code reviews are slow and reduce average PR cycle time from 5 days to 2 days",
+      "addresses_pain": "Slow code reviews",
+      "port_solution": "Engineering Intelligence",
+      "impact": "High",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "PR Cycle Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "60%",
+          "description": "Reduce PR open-to-merge time from 5 days to 2 days"
+        },
+        {
+          "metric": "Review Bottleneck Visibility",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "100%",
+          "description": "Identify which review stages cause delays (time in draft, time waiting for review, time in review)"
+        }
+      ],
+      "prerequisites": ["GitHub integration", "PR event tracking"]
+    },
+    {
+      "id": "US-005",
+      "title": "AI Agent Dependency Mapping and Impact Analysis",
+      "story": "As a platform architect, I want a visual map of all AI agent dependencies (services, APIs, data sources) so that when I make changes, I can predict impact and avoid breaking 10+ agents due to undocumented dependencies",
+      "addresses_pain": "Difficulty tracking and managing the proliferation of AI agents",
+      "port_solution": "Agentic Work Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Unplanned Agent Breakage",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "80%",
+          "description": "Reduce unplanned agent failures due to dependency changes from ~20/month to ~4/month"
+        },
+        {
+          "metric": "Time to Assess Change Impact",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "90%",
+          "description": "Reduce time to assess change impact from 2 hours to 10 minutes"
+        }
+      ],
+      "prerequisites": ["Service catalog with agent entities", "API and integration discovery"]
+    },
+    {
+      "id": "US-006",
+      "title": "Autonomous Resolution of Agent Configuration Bugs",
+      "story": "As a platform engineer on-call, I want routine AI agent bugs (config errors, dependency version mismatches) to be automatically triaged and fixed with approval so that I can focus on complex issues instead of spending 10 hours/week on repetitive fixes",
+      "addresses_pain": "Need to reduce lead time by resolving technical bugs within AI agent workflows",
+      "port_solution": "Autonomous Ticket Resolution",
+      "impact": "High",
+      "effort": "L",
+      "kpis": [
+        {
+          "metric": "Time Spent on Routine Fixes",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "70%",
+          "description": "Reduce time on routine agent bugs from 10 hours/week to 3 hours/week"
+        },
+        {
+          "metric": "Mean Time to Resolve Config Bugs",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Reduce config bug resolution time from 4 hours to 2 hours"
+        }
+      ],
+      "prerequisites": ["GitHub integration", "Jira integration", "Defined automation workflows for common fixes"]
+    },
+    {
+      "id": "US-007",
+      "title": "Self-Service GitHub Actions Workflow Deployment",
+      "story": "As a developer, I want to self-service deploy standardized CI/CD workflows for my services without DevOps approval so that I can ship faster and reduce the 2-day wait for pipeline setup",
+      "addresses_pain": "High dependency on the DevOps team to ship",
+      "port_solution": "Resource Management",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Time to CI/CD Setup",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "95%",
+          "description": "Reduce CI/CD pipeline setup from 2 days to 2 hours"
+        },
+        {
+          "metric": "Self-Service Adoption",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "80%",
+          "description": "80% of new services use self-service pipelines within 3 months"
+        }
+      ],
+      "prerequisites": ["GitHub integration", "Standardized workflow templates", "GitHub Actions access"]
+    },
+    {
+      "id": "US-008",
+      "title": "Agent Performance and Cost Dashboard",
+      "story": "As an engineering manager overseeing AI agent operations, I want a dashboard showing agent execution metrics (success rate, latency, AWS cost per agent) so that I can optimize the 30+ agents and reduce cloud costs by 20%",
+      "addresses_pain": "Difficulty tracking and managing the proliferation of AI agents",
+      "port_solution": "Engineering Intelligence",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Agent Cost Visibility",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "100%",
+          "description": "Full visibility into per-agent AWS costs (currently none)"
+        },
+        {
+          "metric": "Cloud Cost Reduction",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "20%",
+          "description": "Reduce agent-related AWS spend by identifying inefficient agents"
+        }
+      ],
+      "prerequisites": ["AWS Cost Explorer integration", "Agent execution logging", "Custom metrics collection"]
+    },
+    {
+      "id": "US-009",
+      "title": "Service Catalog with Ownership for All Microservices",
+      "story": "As a developer debugging a production issue, I want to search for any service or agent and immediately see its owner, on-call, and documentation so that I can escalate issues within 1 minute instead of posting in 5 Slack channels",
+      "addresses_pain": "Slow code reviews and high dependency on the DevOps team to ship (improved ownership clarity speeds up reviews and reduces escalations)",
+      "port_solution": "Agentic Work Management",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Time to Find Service Owner",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "97%",
+          "description": "Reduce time to find owner from 15 minutes to 30 seconds"
+        },
+        {
+          "metric": "Slack Escalation Messages",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "80%",
+          "description": "Reduce 'who owns X' messages from ~50/week to ~10/week"
+        }
+      ],
+      "prerequisites": ["GitHub integration", "Team structure defined", "Ownership mapping"]
+    },
+    {
+      "id": "US-010",
+      "title": "Automated Agent Health Checks and Remediation",
+      "story": "As a DevOps engineer, I want automated health checks for all AI agents that trigger self-healing workflows (restart, rollback, scale) so that agent uptime improves from 95% to 99.5% without manual intervention",
+      "addresses_pain": "Difficulty tracking and managing the proliferation of AI agents",
+      "port_solution": "Agentic Work Management",
+      "impact": "High",
+      "effort": "L",
+      "kpis": [
+        {
+          "metric": "Agent Uptime",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "4.7%",
+          "description": "Increase agent uptime from 95% to 99.5%"
+        },
+        {
+          "metric": "Manual Intervention Frequency",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "60%",
+          "description": "Reduce manual agent restarts from 15/week to 6/week"
+        }
+      ],
+      "prerequisites": ["Agent health monitoring integration", "Self-healing workflow definitions", "AWS or Kubernetes automation"]
+    },
+    {
+      "id": "US-011",
+      "title": "Change Failure Rate Tracking for Agent Deployments",
+      "story": "As a release manager, I want visibility into change failure rate specifically for AI agent deployments so that I can identify problematic agents and improve our deployment success rate from 85% to 95%",
+      "addresses_pain": "Need to reduce lead time by resolving technical bugs within AI agent workflows",
+      "port_solution": "Engineering Intelligence",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Change Failure Rate",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "67%",
+          "description": "Reduce failed agent deployments from 15% to 5%"
+        },
+        {
+          "metric": "Rollback Frequency",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Reduce agent rollbacks from 10/month to 5/month"
+        }
+      ],
+      "prerequisites": ["GitHub Actions integration", "Deployment success/failure tracking", "Incident correlation"]
+    },
+    {
+      "id": "US-012",
+      "title": "Self-Service Jira Integration Setup for Teams",
+      "story": "As a product manager, I want my team to self-service configure Jira integrations for our services without opening DevOps tickets so that we can track work in Jira and reduce the 3-day setup time to 10 minutes",
+      "addresses_pain": "High dependency on the DevOps team to ship",
+      "port_solution": "Resource Management",
+      "impact": "Low",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Integration Setup Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "98%",
+          "description": "Reduce integration setup from 3 days to 10 minutes"
+        },
+        {
+          "metric": "DevOps Integration Tickets",
+          "direction": "down",
+          "magnitude": "low",
+          "target": "90%",
+          "description": "Reduce integration setup tickets from 10/month to 1/month"
+        }
+      ],
+      "prerequisites": ["Jira integration in Port", "Self-service action templates", "Team-level permissions"]
+    },
+    {
+      "id": "US-013",
+      "title": "Code Review SLA Enforcement and Alerts",
+      "story": "As an engineering director, I want automated alerts when PRs exceed our 24-hour review SLA with escalation to managers so that review bottlenecks are surfaced immediately and we improve our 60% SLA compliance to 90%",
+      "addresses_pain": "Slow code reviews",
+      "port_solution": "Engineering Intelligence",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "PR Review SLA Compliance",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "50%",
+          "description": "Improve PR review within 24h from 60% to 90%"
+        },
+        {
+          "metric": "Stale PR Count",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "70%",
+          "description": "Reduce PRs older than 3 days from 30 to 9"
+        }
+      ],
+      "prerequisites": ["GitHub integration", "PR event tracking", "Alert/notification system"]
+    },
+    {
+      "id": "US-014",
+      "title": "Agent Standards Scorecard (Documentation, Tests, Monitoring)",
+      "story": "As a platform engineering lead, I want automated scorecards that check if each AI agent has required documentation, tests, and monitoring so that we improve agent quality from 40% compliant to 90% compliant within one quarter",
+      "addresses_pain": "Difficulty tracking and managing the proliferation of AI agents",
+      "port_solution": "Engineering Intelligence",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Agent Standards Compliance",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "125%",
+          "description": "Increase agents meeting standards from 40% to 90%"
+        },
+        {
+          "metric": "Manual Audit Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "95%",
+          "description": "Reduce quarterly audit time from 20 hours to 1 hour"
+        }
+      ],
+      "prerequisites": ["Agent catalog in Port", "Scorecard rules defined", "GitHub integration for test coverage"]
+    },
+    {
+      "id": "US-015",
+      "title": "Unified Work Dashboard for Developers (PRs, Tickets, Agent Alerts)",
+      "story": "As a developer context-switching between GitHub, Jira, and monitoring tools, I want a single dashboard showing my assigned PRs, tickets, and agent alerts so that I can reduce time spent checking 5 different tools from 30 minutes/day to 5 minutes/day",
+      "addresses_pain": "High dependency on the DevOps team to ship (reduces context switching for faster delivery)",
+      "port_solution": "Agentic Work Management",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Tool Context Switching Time",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "83%",
+          "description": "Reduce daily time checking multiple tools from 30 min to 5 min"
+        },
+        {
+          "metric": "Developer Productivity",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "8%",
+          "description": "Reclaim 25 minutes per developer per day for focused work"
+        }
+      ],
+      "prerequisites": ["GitHub integration", "Jira integration", "Custom homepage/dashboard configuration"]
+    }
+  ]
+}

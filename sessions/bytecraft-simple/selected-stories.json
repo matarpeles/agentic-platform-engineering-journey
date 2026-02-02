@@ -1,0 +1,31 @@
+{
+  "session_id": "bytecraft-simple",
+  "company_name": "ByteCraft",
+  "selected_at": "2026-01-11T12:00:00Z",
+  "selected_stories": [
+    {
+      "id": "US-001",
+      "title": "Service Catalog for Production Visibility",
+      "story": "As a developer at ByteCraft, I want to search and discover all services running in production with their ownership and status so that I immediately know what's deployed and who to contact when issues arise",
+      "port_solution": "Service Catalog",
+      "impact": "High",
+      "effort": "S"
+    },
+    {
+      "id": "US-002",
+      "title": "Production Readiness Standards",
+      "story": "As the CTO, I want automated scorecards that enforce basic production-readiness criteria (has README, has tests, has owner) across all services so that we establish consistent quality standards without manual audits",
+      "port_solution": "Production Readiness Scorecards",
+      "impact": "High",
+      "effort": "S"
+    },
+    {
+      "id": "US-003",
+      "title": "Self-Service Environment Provisioning",
+      "story": "As a backend developer, I want to spin up a dev environment with one click so that I can start testing features in 10 minutes instead of waiting for the platform team",
+      "port_solution": "Resource Management (Ephemeral Environments)",
+      "impact": "High",
+      "effort": "M"
+    }
+  ]
+}

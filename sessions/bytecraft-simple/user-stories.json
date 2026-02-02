@@ -1,0 +1,222 @@
+{
+  "session_id": "bytecraft-simple",
+  "company_name": "ByteCraft",
+  "generated_at": "2026-01-11T12:00:00Z",
+  "discovery_summary": {
+    "tech_stack": ["GitHub", "AWS"],
+    "primary_pain_points": [
+      "Spending more time on ops than building features",
+      "Every deploy is scary - no confidence in deployments",
+      "Nobody knows what's in production",
+      "No standards for what goes to prod",
+      "Developers can't ship without CTO or platform team"
+    ],
+    "stakeholders": ["Alex (CTO)"],
+    "matched_solutions": [
+      "Service Catalog",
+      "Self-Service Actions",
+      "Production Readiness Scorecards",
+      "Developer Homepage",
+      "Engineering Intelligence"
+    ]
+  },
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "Service Catalog for Production Visibility",
+      "story": "As a developer at ByteCraft, I want to search and discover all services running in production with their ownership and status so that I immediately know what's deployed and who to contact when issues arise",
+      "addresses_pain": "Nobody knows what's in production",
+      "port_solution": "Service Catalog",
+      "impact": "High",
+      "effort": "S",
+      "kpis": [
+        "Time to find service owner: 15 min → 30 sec (GitHub)",
+        "% services with owners: 0% → 95% (Service catalog)",
+        "Who owns this Slack messages: Unknown → tracked (Slack/manual)"
+      ],
+      "prerequisites": ["GitHub integration configured", "Basic team structure defined"]
+    },
+    {
+      "id": "US-002",
+      "title": "Production Readiness Standards",
+      "story": "As the CTO, I want automated scorecards that enforce basic production-readiness criteria (has README, has tests, has owner) across all services so that we establish consistent quality standards without manual audits",
+      "addresses_pain": "We have no standards",
+      "port_solution": "Production Readiness Scorecards",
+      "impact": "High",
+      "effort": "S",
+      "kpis": [
+        "% services meeting prod standards: 0% → 80% (Scorecards)",
+        "Services with runbooks: Unknown → tracked (Service catalog)"
+      ],
+      "prerequisites": ["Service catalog with properties", "GitHub integration for repo checks"]
+    },
+    {
+      "id": "US-003",
+      "title": "Self-Service Environment Provisioning",
+      "story": "As a backend developer, I want to spin up a dev environment with one click so that I can start testing features in 10 minutes instead of waiting for the platform team",
+      "addresses_pain": "Developers can't ship without waiting on CTO or platform people",
+      "port_solution": "Resource Management (Ephemeral Environments)",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        "Environment wait time: Days → 10 min (IaC logs)",
+        "Platform ticket volume: High → 50% reduction (Ticketing)"
+      ],
+      "prerequisites": ["AWS infrastructure templates", "Terraform or IaC setup", "Service catalog"]
+    },
+    {
+      "id": "US-004",
+      "title": "Deployment Confidence Dashboard",
+      "story": "As a developer, I want to see the deployment status, last deploy time, and rollback history for each service so that I have confidence before deploying and know exactly what's in each environment",
+      "addresses_pain": "Every deploy is scary",
+      "port_solution": "Service Catalog + DORA Metrics",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        "Change failure rate: Unknown → tracked (GitHub Actions)",
+        "Rollback frequency: Unknown → tracked (GitHub Actions)"
+      ],
+      "prerequisites": ["GitHub Actions integration", "Service catalog", "Deployment tracking"]
+    },
+    {
+      "id": "US-005",
+      "title": "CTO Platform Strategy Dashboard",
+      "story": "As the CTO, I want a dashboard showing deployment frequency, service health, and standards compliance to present to investors so that I can demonstrate our platform strategy with real metrics",
+      "addresses_pain": "Investors keep asking about platform strategy and we have nothing to show them",
+      "port_solution": "Engineering Intelligence / Executive Dashboard",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        "Time to prepare investor reports: Hours → 10 min (Dashboard)",
+        "Deployment frequency: Unknown → tracked (GitHub Actions)"
+      ],
+      "prerequisites": ["Service catalog", "GitHub Actions integration", "Scorecards configured"]
+    },
+    {
+      "id": "US-006",
+      "title": "Self-Service New Service Creation",
+      "story": "As a developer, I want to scaffold and deploy a new service using a standard template with one click so that I can start building features immediately without configuring infrastructure from scratch",
+      "addresses_pain": "Developers can't ship code without waiting on platform team",
+      "port_solution": "Self-Service Actions",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        "Time to create new service: Days → 15 min (Workflow logs)",
+        "Ticket volume for new services: High → zero (Ticketing)"
+      ],
+      "prerequisites": ["Service templates in GitHub", "AWS infrastructure automation", "Service catalog"]
+    },
+    {
+      "id": "US-007",
+      "title": "Personalized Developer Homepage",
+      "story": "As a developer, I want a personalized homepage showing my services, open PRs, and deployment status so that I can start my day with full context without switching between GitHub and AWS console",
+      "addresses_pain": "Spending more time on ops than building features (context switching)",
+      "port_solution": "Developer Homepage",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        "Morning context gathering: 30 min → 5 min (manual)",
+        "Tool switching per day: 5+ tools → 1 portal (manual)"
+      ],
+      "prerequisites": ["Service catalog with ownership", "GitHub PR integration"]
+    },
+    {
+      "id": "US-008",
+      "title": "Service Documentation Enforcement",
+      "story": "As a platform engineer, I want scorecards that flag services missing README files or architecture docs so that we can systematically improve documentation coverage",
+      "addresses_pain": "Nobody knows what's in production (lack of documentation)",
+      "port_solution": "Production Readiness Scorecards",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        "% services with docs: Unknown → 90% (Scorecards)",
+        "Services with runbooks: Unknown → 80% (Scorecards)"
+      ],
+      "prerequisites": ["Service catalog", "GitHub integration for file detection"]
+    },
+    {
+      "id": "US-009",
+      "title": "AWS Resource Visibility",
+      "story": "As a developer, I want to see all AWS resources (EC2, RDS, S3) associated with each service so that I understand the full infrastructure footprint of what I'm working on",
+      "addresses_pain": "Nobody knows what's in production",
+      "port_solution": "Cloud Resource Catalog",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        "Time to understand service infra: Hours → 2 min (Catalog)",
+        "Orphaned AWS resources: Unknown → tracked (AWS integration)"
+      ],
+      "prerequisites": ["AWS integration configured", "Service catalog with relations"]
+    },
+    {
+      "id": "US-010",
+      "title": "Deployment Frequency Tracking",
+      "story": "As an engineering leader, I want to track how often each team deploys to production so that I can identify bottlenecks and measure velocity improvements",
+      "addresses_pain": "Spending more time on ops than building features (need to measure)",
+      "port_solution": "DORA Metrics Dashboard",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        "Deployment frequency: Unknown → tracked (GitHub Actions)",
+        "Lead time for changes: Unknown → tracked (GitHub + Actions)"
+      ],
+      "prerequisites": ["GitHub Actions integration", "Deployment events in Port"]
+    },
+    {
+      "id": "US-011",
+      "title": "Self-Service Database Provisioning",
+      "story": "As a backend developer, I want to provision a development RDS database with standard configs so that I can develop and test data features without waiting for ops tickets",
+      "addresses_pain": "Developers can't ship without waiting on platform team",
+      "port_solution": "Self-Service Actions",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        "Database provisioning time: Days → 15 min (AWS + Terraform)",
+        "Platform ticket volume: Unknown → 30% reduction (Ticketing)"
+      ],
+      "prerequisites": ["AWS RDS templates", "Terraform automation", "Service catalog"]
+    },
+    {
+      "id": "US-012",
+      "title": "New Developer Onboarding Portal",
+      "story": "As a new developer joining ByteCraft, I want a single place showing all services, their owners, and getting-started docs so that I can become productive in days instead of weeks",
+      "addresses_pain": "Everything is a mess - hard for new developers to understand the system",
+      "port_solution": "Developer Homepage / Onboarding Portal",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        "Time to first commit: Unknown → 7 days (Git)",
+        "Onboarding questions in Slack: High → 50% reduction (manual)"
+      ],
+      "prerequisites": ["Service catalog", "Team structure", "Documentation links"]
+    },
+    {
+      "id": "US-013",
+      "title": "Ownership Assignment Workflow",
+      "story": "As the CTO, I want to track and assign ownership for all services so that every service has a clear responsible team and we eliminate orphaned systems",
+      "addresses_pain": "Nobody knows what's in production (ownership)",
+      "port_solution": "Service Catalog + Governance",
+      "impact": "High",
+      "effort": "S",
+      "kpis": [
+        "% services with owners: 0% → 100% (Service catalog)",
+        "Orphaned services count: Unknown → 0 (Service catalog)"
+      ],
+      "prerequisites": ["Team structure defined", "GitHub integration"]
+    },
+    {
+      "id": "US-014",
+      "title": "Pre-Deploy Checklist Automation",
+      "story": "As a developer, I want automated pre-deploy checks that verify my service meets minimum standards (tests pass, docs exist, owner assigned) so that I deploy with confidence knowing nothing critical is missing",
+      "addresses_pain": "Every deploy is scary / We have no standards",
+      "port_solution": "Scorecards + Self-Service Actions",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        "Change failure rate: Unknown → <10% (GitHub Actions + PagerDuty)",
+        "% deploys meeting standards: 0% → 95% (Scorecards)"
+      ],
+      "prerequisites": ["Production readiness scorecards", "GitHub Actions integration", "Service catalog"]
+    }
+  ]
+}

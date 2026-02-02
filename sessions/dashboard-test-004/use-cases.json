@@ -1,0 +1,64 @@
+{
+  "use_cases": [
+    {
+      "id": "UC-001",
+      "title": "Cloud Resources Dashboard",
+      "description": "Cloud resource management with multiple widget types",
+      "components": {
+        "blueprints": ["cloudResource", "environment"],
+        "scorecards": [],
+        "actions": [],
+        "dashboard": {
+          "identifier": "cloud-resources-demo",
+          "title": "Cloud Resources & Catalog",
+          "icon": "Cloud",
+          "widgets": [
+            {
+              "type": "table-entities-explorer",
+              "title": "Cloud Resources",
+              "icon": "Cloud",
+              "blueprint": "cloudResource",
+              "description": "All cloud resources in the organization",
+              "row": 0
+            },
+            {
+              "type": "links-widget",
+              "title": "Quick Navigation",
+              "icon": "Stack",
+              "description": "Explore cloud accounts and resources",
+              "links": [
+                {"icon": "Cloud", "title": "Explore Cloud Accounts", "url": "#/cloud-accounts"},
+                {"icon": "Server", "title": "Explore Cloud Resources", "url": "#/cloud-resources"}
+              ],
+              "row": 1
+            },
+            {
+              "type": "bar-chart",
+              "title": "Resources by Region",
+              "icon": "Cloud",
+              "blueprint": "cloudResource",
+              "property": "region",
+              "row": 1
+            },
+            {
+              "type": "entities-pie-chart",
+              "title": "Resources by Type",
+              "icon": "PieChart",
+              "blueprint": "cloudResource",
+              "property": "kind",
+              "row": 2
+            },
+            {
+              "type": "table-entities-explorer",
+              "title": "Environments",
+              "icon": "Environment",
+              "blueprint": "environment",
+              "description": "Available environments per cloud account",
+              "row": 2
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

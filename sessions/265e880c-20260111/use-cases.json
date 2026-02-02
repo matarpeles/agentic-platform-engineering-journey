@@ -1,0 +1,322 @@
+{
+  "session_id": "265e880c-20260111",
+  "company_name": "Acme Inc",
+  "generated_at": "2026-01-11T21:52:00Z",
+  "use_cases": [
+    {
+      "id": "UC-001",
+      "story_id": "US-001",
+      "title": "AI Agent Catalog with Ownership and Health Status",
+      "description": "Centralized catalog showing all 30+ deployed AI agents with owners, dependencies, health status, and quick access to documentation - reducing time to identify failing agents from 30 minutes to under 2 minutes",
+      "persona_flows": [
+        {
+          "persona": "Platform Engineer",
+          "experience": "Find any agent instantly, see its health status, identify the owner, and access troubleshooting docs",
+          "entry_point": "AI Agent Catalog page",
+          "key_interactions": [
+            "Search for a specific agent by name or technology",
+            "View agent health status (running, failed, degraded)",
+            "Click through to owner's contact info and team",
+            "Access GitHub repo and monitoring dashboards",
+            "See related agents and dependencies at a glance"
+          ]
+        },
+        {
+          "persona": "Engineering Manager",
+          "experience": "Track which teams own agents, identify orphaned agents, ensure coverage for on-call",
+          "entry_point": "Agent Ownership Dashboard",
+          "key_interactions": [
+            "Filter agents by team to see ownership distribution",
+            "Identify agents without assigned owners (coverage gaps)",
+            "Review agent health trends for my team's agents",
+            "Export list for quarterly planning"
+          ]
+        },
+        {
+          "persona": "Developer",
+          "experience": "Discover available agents, understand what they do, and find who to contact for integration questions",
+          "entry_point": "AI Agent Catalog page",
+          "key_interactions": [
+            "Browse agents by category (data processing, automation, etc.)",
+            "Read agent purpose and capabilities",
+            "View API documentation and integration examples",
+            "Contact owner via Slack link"
+          ]
+        }
+      ],
+      "components": {
+        "blueprints": ["aiAgent", "team", "service"],
+        "scorecards": [],
+        "actions": ["register-agent", "update-agent-health"],
+        "pages": [
+          {
+            "identifier": "ai-agent-catalog",
+            "title": "AI Agent Catalog",
+            "type": "catalog",
+            "widgets": [
+              {
+                "type": "table-entities-explorer",
+                "title": "All AI Agents",
+                "blueprint": "aiAgent",
+                "description": "Searchable catalog with agent name, type, owner, status, last run"
+              }
+            ]
+          },
+          {
+            "identifier": "agent-health-dashboard",
+            "title": "Agent Health Overview",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "entities-number-chart",
+                "title": "Total Agents",
+                "blueprint": "aiAgent",
+                "func": "count"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Agents by Status",
+                "blueprint": "aiAgent",
+                "property": "healthStatus",
+                "description": "Running, Failed, Degraded, Idle"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Agents by Team",
+                "blueprint": "aiAgent",
+                "property": "team"
+              },
+              {
+                "type": "table-entities-explorer",
+                "title": "Agents Without Owners",
+                "blueprint": "aiAgent",
+                "filter": "owner = null"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "Time to identify failing agents",
+        "expected_improvement": "93%",
+        "rationale": "Single source of truth with health status eliminates searching through logs, AWS console, and tribal knowledge - reducing troubleshooting from 30 minutes to 2 minutes"
+      }
+    },
+    {
+      "id": "UC-002",
+      "story_id": "US-005",
+      "title": "AI Agent Dependency Mapping and Impact Analysis",
+      "description": "Visual dependency map showing which agents depend on services, APIs, and data sources - preventing unplanned breakages by predicting change impact before making updates",
+      "persona_flows": [
+        {
+          "persona": "Platform Architect",
+          "experience": "Visualize all agent dependencies, assess change impact before making updates, prevent cascading failures",
+          "entry_point": "Agent Dependency Map (graph view)",
+          "key_interactions": [
+            "View dependency graph for entire agent ecosystem",
+            "Click on a service to see which agents depend on it",
+            "Run 'what-if' analysis: 'What breaks if I update API X?'",
+            "Identify circular dependencies and architectural issues",
+            "Export dependency map for architecture reviews"
+          ]
+        },
+        {
+          "persona": "DevOps Engineer",
+          "experience": "Before deploying a service change, know exactly which agents will be affected and plan accordingly",
+          "entry_point": "Service entity page → Impact Analysis tab",
+          "key_interactions": [
+            "Select service to update (e.g., 'data-processing-api')",
+            "View impact analysis showing affected agents",
+            "See estimated blast radius (high/medium/low)",
+            "Create notification plan for agent owners",
+            "Schedule maintenance window based on agent criticality"
+          ]
+        },
+        {
+          "persona": "Developer",
+          "experience": "When building a new agent, discover which existing services I can use and avoid reinventing the wheel",
+          "entry_point": "Agent Builder Self-Service page",
+          "key_interactions": [
+            "Browse available internal APIs and services",
+            "See which agents already use them (examples)",
+            "Check service reliability and SLA",
+            "Add dependency declarations when registering agent"
+          ]
+        }
+      ],
+      "components": {
+        "blueprints": ["aiAgent", "service", "api", "dataSource"],
+        "scorecards": [],
+        "actions": ["declare-dependency", "impact-analysis"],
+        "pages": [
+          {
+            "identifier": "agent-dependency-map",
+            "title": "Agent Dependency Map",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "graph-visualization",
+                "title": "Agent Ecosystem Map",
+                "blueprint": "aiAgent",
+                "description": "Graph showing agents, services, APIs, and their dependencies"
+              },
+              {
+                "type": "table-entities-explorer",
+                "title": "High-Risk Dependencies",
+                "blueprint": "aiAgent",
+                "filter": "dependencyCount > 5",
+                "description": "Agents with many dependencies (high blast radius)"
+              }
+            ]
+          },
+          {
+            "identifier": "impact-analysis-tool",
+            "title": "Change Impact Analysis",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "action-card",
+                "title": "Run Impact Analysis",
+                "action": "impact-analysis",
+                "description": "Select a service to see which agents will be affected by changes"
+              },
+              {
+                "type": "entities-number-chart",
+                "title": "Critical Dependencies",
+                "blueprint": "service",
+                "func": "count",
+                "filter": "dependentAgentCount > 10"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "Unplanned agent breakage due to dependencies",
+        "expected_improvement": "80%",
+        "rationale": "Visual dependency mapping prevents surprise failures by showing impact before changes are deployed - reducing breakages from ~20/month to ~4/month"
+      }
+    },
+    {
+      "id": "UC-003",
+      "story_id": "US-008",
+      "title": "AI Agent Performance and Cost Dashboard",
+      "description": "Real-time dashboard tracking agent execution metrics (success rate, latency, error types) and per-agent AWS costs - enabling data-driven optimization to reduce cloud spend by 20%",
+      "persona_flows": [
+        {
+          "persona": "Engineering Manager",
+          "experience": "Track agent performance and costs across my team, identify inefficient agents for optimization",
+          "entry_point": "Agent Cost & Performance Dashboard",
+          "key_interactions": [
+            "View total monthly AWS cost per agent",
+            "Sort agents by cost (highest spend first)",
+            "Drill into agent details: success rate, latency, error rate",
+            "Compare cost vs value (cost per successful execution)",
+            "Set budget alerts for high-spend agents",
+            "Track cost trends over time (month-over-month)"
+          ]
+        },
+        {
+          "persona": "Platform Engineer",
+          "experience": "Monitor agent health in real-time, identify performance degradation, optimize resource usage",
+          "entry_point": "Agent Performance Monitoring",
+          "key_interactions": [
+            "View real-time execution metrics (last 24h)",
+            "Identify agents with high error rates (>5%)",
+            "See latency percentiles (p50, p95, p99)",
+            "Drill into specific errors and stack traces",
+            "Compare performance before/after code changes",
+            "Create alerts for SLA violations"
+          ]
+        },
+        {
+          "persona": "FinOps Analyst",
+          "experience": "Analyze engineering AI spend, identify savings opportunities, report to leadership",
+          "entry_point": "Agent Cost Analysis Dashboard",
+          "key_interactions": [
+            "View total AI agent AWS spend (Lambda, API calls, data transfer)",
+            "Break down costs by team, project, agent type",
+            "Identify top 10 most expensive agents",
+            "Calculate cost per business outcome (e.g., cost per ticket resolved)",
+            "Generate monthly cost reports for executives",
+            "Track savings from optimization initiatives"
+          ]
+        }
+      ],
+      "components": {
+        "blueprints": ["aiAgent", "agentExecution", "costMetric", "team"],
+        "scorecards": ["agent-efficiency"],
+        "actions": ["set-cost-alert", "request-optimization-review"],
+        "pages": [
+          {
+            "identifier": "agent-cost-dashboard",
+            "title": "Agent Cost & Performance",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "entities-number-chart",
+                "title": "Total Monthly AI Agent Cost",
+                "blueprint": "costMetric",
+                "func": "sum",
+                "property": "monthlyCost"
+              },
+              {
+                "type": "table-entities-explorer",
+                "title": "Top 10 Most Expensive Agents",
+                "blueprint": "aiAgent",
+                "sortBy": "monthlyCost",
+                "description": "Agent name, monthly cost, executions, cost per execution"
+              },
+              {
+                "type": "entities-bar-chart",
+                "title": "Cost by Team",
+                "blueprint": "team",
+                "property": "totalAgentCost"
+              }
+            ]
+          },
+          {
+            "identifier": "agent-performance-monitoring",
+            "title": "Agent Performance Monitoring",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "entities-number-chart",
+                "title": "Average Success Rate",
+                "blueprint": "aiAgent",
+                "func": "average",
+                "property": "successRate"
+              },
+              {
+                "type": "table-entities-explorer",
+                "title": "Agents with High Error Rates",
+                "blueprint": "aiAgent",
+                "filter": "errorRate > 0.05",
+                "description": "Agents failing more than 5% of executions"
+              },
+              {
+                "type": "line-chart",
+                "title": "Execution Latency Trends",
+                "blueprint": "agentExecution",
+                "property": "latencyP95",
+                "description": "P95 latency over last 30 days"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Error Types",
+                "blueprint": "agentExecution",
+                "property": "errorType",
+                "filter": "status = failed"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "AI agent AWS cost visibility and optimization",
+        "expected_improvement": "20%",
+        "rationale": "Full cost visibility (currently 0%) enables identification of inefficient agents - targeting 20% reduction in cloud spend through optimization"
+      }
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "session_id": "bytecraft-simple",
+  "company_name": "ByteCraft",
+  "generated_at": "2026-01-11T12:30:00Z",
+  "use_cases": [
+    {
+      "id": "UC-001",
+      "story_id": "US-001",
+      "title": "Service Catalog with Ownership",
+      "description": "Central catalog of all services with clear ownership, team assignments, and production status visibility",
+      "persona_flows": [
+        {
+          "persona": "Developer",
+          "experience": "Search and discover services, find owners instantly, see what's deployed",
+          "entry_point": "Service Catalog page",
+          "key_interactions": [
+            "Search for a service by name",
+            "View service details and owner",
+            "Click through to GitHub repo",
+            "See deployment status"
+          ]
+        },
+        {
+          "persona": "Manager",
+          "experience": "View team's services at a glance, track ownership coverage",
+          "entry_point": "Team Overview dashboard",
+          "key_interactions": [
+            "Filter services by team",
+            "Review ownership gaps",
+            "Export service list for reporting"
+          ]
+        }
+      ],
+      "components": {
+        "blueprints": ["team", "service"],
+        "scorecards": [],
+        "actions": ["register-service"],
+        "pages": [
+          {
+            "identifier": "service-catalog",
+            "title": "Service Catalog",
+            "type": "catalog",
+            "widgets": [
+              {
+                "type": "table-entities-explorer",
+                "title": "All Services",
+                "blueprint": "service"
+              }
+            ]
+          },
+          {
+            "identifier": "service-overview",
+            "title": "Service Overview",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "entities-number-chart",
+                "title": "Total Services",
+                "blueprint": "service",
+                "func": "count"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Services by Team",
+                "blueprint": "service",
+                "property": "team"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Services by Lifecycle",
+                "blueprint": "service",
+                "property": "lifecycle"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "Time to find service owner",
+        "expected_improvement": "97%",
+        "rationale": "Single source of truth eliminates searching through wikis, Slack, and tribal knowledge"
+      }
+    },
+    {
+      "id": "UC-002",
+      "story_id": "US-002",
+      "title": "Production Readiness Scorecards",
+      "description": "Automated quality enforcement with scorecards that track README, tests, ownership, and documentation across all services",
+      "persona_flows": [
+        {
+          "persona": "Platform Engineer",
+          "experience": "Define standards, track compliance, identify remediation targets",
+          "entry_point": "Scorecards dashboard",
+          "key_interactions": [
+            "View overall compliance scores",
+            "Drill into failing services",
+            "Create remediation initiatives",
+            "Track improvement over time"
+          ]
+        },
+        {
+          "persona": "Developer",
+          "experience": "See my service's score, understand what's missing, fix issues",
+          "entry_point": "Service detail page",
+          "key_interactions": [
+            "View scorecard results on service page",
+            "Click through to see failing rules",
+            "Take action to fix (add README, etc.)"
+          ]
+        },
+        {
+          "persona": "Manager",
+          "experience": "Track team's compliance, report on standards adoption",
+          "entry_point": "Team Compliance dashboard",
+          "key_interactions": [
+            "View team-level compliance scores",
+            "Compare teams",
+            "Export compliance reports"
+          ]
+        }
+      ],
+      "components": {
+        "blueprints": ["service"],
+        "scorecards": ["production-readiness"],
+        "actions": ["request-exception"],
+        "pages": [
+          {
+            "identifier": "compliance-dashboard",
+            "title": "Production Readiness",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "entities-number-chart",
+                "title": "Compliant Services",
+                "blueprint": "service",
+                "func": "count",
+                "filter": "scorecard.production-readiness.level >= Bronze"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Compliance by Level",
+                "blueprint": "service",
+                "property": "scorecard.production-readiness.level"
+              },
+              {
+                "type": "table-entities-explorer",
+                "title": "Services Needing Attention",
+                "blueprint": "service",
+                "filter": "scorecard.production-readiness.level = None"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "Services meeting production standards",
+        "expected_improvement": "0% → 80%",
+        "rationale": "Automated checks replace manual audits and make standards visible and actionable"
+      }
+    },
+    {
+      "id": "UC-003",
+      "story_id": "US-003",
+      "title": "Developer Self-Service Portal",
+      "description": "One-click environment provisioning and service scaffolding so developers ship without waiting on platform team",
+      "persona_flows": [
+        {
+          "persona": "Developer",
+          "experience": "Provision what I need instantly, no tickets, no waiting",
+          "entry_point": "Self-Service Actions page",
+          "key_interactions": [
+            "Click 'Create Dev Environment'",
+            "Fill in simple form (service, size)",
+            "Environment ready in 10 minutes",
+            "View environment details in catalog"
+          ]
+        },
+        {
+          "persona": "Platform Engineer",
+          "experience": "Define guardrails once, let devs self-serve safely",
+          "entry_point": "Action configuration",
+          "key_interactions": [
+            "Configure action backends (Terraform)",
+            "Set approval rules for prod",
+            "Monitor action usage",
+            "Update templates as needed"
+          ]
+        }
+      ],
+      "components": {
+        "blueprints": ["environment", "service"],
+        "scorecards": [],
+        "actions": ["create-dev-environment", "scaffold-service"],
+        "pages": [
+          {
+            "identifier": "self-service-hub",
+            "title": "Self-Service Hub",
+            "type": "catalog",
+            "widgets": [
+              {
+                "type": "actions-list",
+                "title": "Available Actions",
+                "filter": "category = 'developer'"
+              }
+            ]
+          },
+          {
+            "identifier": "my-environments",
+            "title": "My Environments",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "table-entities-explorer",
+                "title": "My Active Environments",
+                "blueprint": "environment",
+                "filter": "owner = currentUser"
+              },
+              {
+                "type": "entities-number-chart",
+                "title": "Total Environments",
+                "blueprint": "environment",
+                "func": "count"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "Environment provisioning time",
+        "expected_improvement": "99%",
+        "rationale": "Self-service eliminates ticket queues and platform team bottlenecks"
+      }
+    }
+  ]
+}

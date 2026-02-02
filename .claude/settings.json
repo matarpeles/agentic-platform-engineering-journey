@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Bash",
+      "WebSearch",
+      "WebFetch",
+      "mcp__port__list_blueprints",
+      "mcp__port__get_blueprint",
+      "mcp__port__list_entities",
+      "mcp__port__count_entities",
+      "mcp__port__get_entities_by_identifiers",
+      "mcp__port__get_scorecards",
+      "mcp__port__get_scorecard",
+      "mcp__port__list_actions",
+      "mcp__port__get_action",
+      "mcp__port__create_blueprint",
+      "mcp__port__create_entity",
+      "mcp__port__create_scorecard",
+      "mcp__port__create_action",
+      "mcp__port__search_port_knowledge_sources",
+      "mcp__port-pages__list_pages",
+      "mcp__port-pages__get_page",
+      "mcp__port-pages__create_page",
+      "mcp__port-pages__create_dashboard",
+      "mcp__port-pages__update_page",
+      "mcp__port-pages__delete_page",
+      "mcp__port-pages__add_widget",
+      "mcp__port-pages__update_widget",
+      "mcp__port-pages__delete_widget",
+      "mcp__google-docs__*"
+    ]
+  }
+}

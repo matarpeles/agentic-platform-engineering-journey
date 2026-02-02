@@ -1,0 +1,568 @@
+name: Run Platform Engineering Journey Agent
+
+on:
+  # Triggered via API from Lovable App
+  repository_dispatch:
+    types: [run-agent]
+
+  # Manual trigger for testing
+  workflow_dispatch:
+    inputs:
+      session_id:
+        description: 'Session ID (e.g., a1b2c3d4-20250111)'
+        required: true
+      agent:
+        description: 'Agent to run'
+        required: true
+        default: 'pm'
+        type: choice
+        options:
+          - pm
+          - solution-static
+          - solution-dynamic
+          - builder
+      additional_context:
+        description: 'Additional context (JSON) for the agent'
+        required: false
+        default: '{}'
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+env:
+  PORT_API_URL: https://api.getport.io/v1
+  SSA_REF: hackathon-jan-26-ai-se
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set inputs from dispatch
+        id: inputs
+        env:
+          DISPATCH_CONTEXT: ${{ github.event.client_payload.additional_context }}
+          MANUAL_CONTEXT: ${{ inputs.additional_context }}
+        run: |
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            SESSION_ID="${{ github.event.client_payload.session_id }}"
+            # Use branch from payload if provided, otherwise construct from session_id
+            BRANCH="${{ github.event.client_payload.branch }}"
+            if [ -z "$BRANCH" ]; then
+              BRANCH="sessions/${SESSION_ID}"
+            fi
+            echo "session_id=${SESSION_ID}" >> $GITHUB_OUTPUT
+            echo "branch=${BRANCH}" >> $GITHUB_OUTPUT
+            echo "agent=${{ github.event.client_payload.agent }}" >> $GITHUB_OUTPUT
+            # Handle multiline JSON via environment variable and heredoc
+            {
+              echo 'additional_context<<EOF'
+              echo "${DISPATCH_CONTEXT:-{}}"
+              echo 'EOF'
+            } >> $GITHUB_OUTPUT
+          else
+            echo "session_id=${{ inputs.session_id }}" >> $GITHUB_OUTPUT
+            echo "branch=sessions/${{ inputs.session_id }}" >> $GITHUB_OUTPUT
+            echo "agent=${{ inputs.agent }}" >> $GITHUB_OUTPUT
+            # Handle multiline JSON via environment variable and heredoc
+            {
+              echo 'additional_context<<EOF'
+              echo "${MANUAL_CONTEXT:-{}}"
+              echo 'EOF'
+            } >> $GITHUB_OUTPUT
+          fi
+
+      - name: Checkout session branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.inputs.outputs.branch }}
+          fetch-depth: 0
+
+      - name: Merge main into session branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git merge origin/main --no-edit -m "Merge main into session branch" || true
+
+      - name: Create session output directory
+        run: mkdir -p sessions/${{ steps.inputs.outputs.session_id }}
+
+      # Save discovery answers for PM agent
+      - name: Save discovery answers (pm agent only)
+        if: steps.inputs.outputs.agent == 'pm'
+        env:
+          ADDITIONAL_CONTEXT: ${{ steps.inputs.outputs.additional_context }}
+        run: |
+          SESSION_DIR="sessions/${{ steps.inputs.outputs.session_id }}"
+
+          # Save the additional context (discovery answers) to a dedicated file
+          if [ -n "$ADDITIONAL_CONTEXT" ] && [ "$ADDITIONAL_CONTEXT" != "{}" ]; then
+            echo "$ADDITIONAL_CONTEXT" > "${SESSION_DIR}/discovery-answers.json"
+            echo "Saved discovery answers to ${SESSION_DIR}/discovery-answers.json"
+          else
+            echo "No discovery answers provided in additional_context"
+          fi
+
+      # Save selected stories for solution agent
+      - name: Save selected stories (solution agent only)
+        if: steps.inputs.outputs.agent == 'solution-static' || steps.inputs.outputs.agent == 'solution-dynamic'
+        env:
+          ADDITIONAL_CONTEXT: ${{ steps.inputs.outputs.additional_context }}
+        run: |
+          SESSION_DIR="sessions/${{ steps.inputs.outputs.session_id }}"
+
+          # Save the additional context (selected stories) to a dedicated file
+          if [ -n "$ADDITIONAL_CONTEXT" ] && [ "$ADDITIONAL_CONTEXT" != "{}" ]; then
+            echo "$ADDITIONAL_CONTEXT" > "${SESSION_DIR}/selected-stories.json"
+            echo "Saved selected stories to ${SESSION_DIR}/selected-stories.json"
+          else
+            echo "No selected stories provided in additional_context"
+          fi
+
+      # ============================================
+      # Port Access Token (for builder and solution-dynamic)
+      # ============================================
+      - name: Get Port Access Token
+        id: port_token
+        if: steps.inputs.outputs.agent == 'builder' || steps.inputs.outputs.agent == 'solution-dynamic'
+        run: |
+          response=$(curl -s -X POST \
+            "${{ env.PORT_API_URL }}/auth/access_token" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"clientId\": \"${{ secrets.PORT_CLIENT_ID }}\",
+              \"clientSecret\": \"${{ secrets.PORT_CLIENT_SECRET }}\"
+            }")
+
+          ACCESS_TOKEN=$(echo $response | jq -r '.accessToken')
+          if [ "$ACCESS_TOKEN" == "null" ] || [ -z "$ACCESS_TOKEN" ]; then
+            echo "Error: Failed to get access token"
+            echo "$response"
+            exit 1
+          fi
+
+          echo "::add-mask::$ACCESS_TOKEN"
+          echo "token=$ACCESS_TOKEN" >> $GITHUB_OUTPUT
+
+      - name: Check if workshop org exists (builder only)
+        id: check_org
+        if: steps.inputs.outputs.agent == 'builder'
+        run: |
+          SESSION_ID="${{ steps.inputs.outputs.session_id }}"
+          WORKSHOP_ID=$(echo "$SESSION_ID" | tr '[:upper:]' '[:lower:]' | tr ' ' '-')
+
+          echo "Checking if workshop org exists: $WORKSHOP_ID"
+
+          response=$(curl -s -X GET \
+            "${{ env.PORT_API_URL }}/blueprints/workshop_organization/entities/$WORKSHOP_ID" \
+            -H "Authorization: Bearer ${{ steps.port_token.outputs.token }}")
+
+          if echo "$response" | jq -e '.ok == true' > /dev/null 2>&1; then
+            CLIENT_ID=$(echo $response | jq -r '.entity.properties.client_id')
+            if [ "$CLIENT_ID" != "null" ] && [ -n "$CLIENT_ID" ]; then
+              echo "Workshop org exists with client_id"
+              echo "exists=true" >> $GITHUB_OUTPUT
+              echo "workshop_id=$WORKSHOP_ID" >> $GITHUB_OUTPUT
+            else
+              echo "Workshop org exists but missing client_id - will recreate"
+              echo "exists=false" >> $GITHUB_OUTPUT
+              echo "workshop_id=$WORKSHOP_ID" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "Workshop org does not exist - will create"
+            echo "exists=false" >> $GITHUB_OUTPUT
+            echo "workshop_id=$WORKSHOP_ID" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Provision workshop org via SSA (builder only)
+        id: provision_org
+        if: steps.inputs.outputs.agent == 'builder' && steps.check_org.outputs.exists != 'true'
+        run: |
+          WORKSHOP_ID="${{ steps.check_org.outputs.workshop_id }}"
+
+          echo "Triggering SSA to create workshop org: $WORKSHOP_ID"
+
+          response=$(curl -s -X POST \
+            "${{ env.PORT_API_URL }}/actions/create_workshop_organization/runs" \
+            -H "Authorization: Bearer ${{ steps.port_token.outputs.token }}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"properties\": {
+                \"workshop_name\": \"$WORKSHOP_ID\",
+                \"number_of_users\": 1,
+                \"ttl\": 14,
+                \"create_users_as_admin\": true,
+                \"ref\": \"${{ env.SSA_REF }}\"
+              }
+            }")
+
+          echo "SSA Response: $response"
+
+          RUN_ID=$(echo $response | jq -r '.run.id')
+          if [ "$RUN_ID" == "null" ] || [ -z "$RUN_ID" ]; then
+            echo "Error: Failed to trigger SSA"
+            echo "$response" | jq .
+            exit 1
+          fi
+
+          echo "SSA triggered. Run ID: $RUN_ID"
+          echo "run_id=$RUN_ID" >> $GITHUB_OUTPUT
+
+      - name: Wait for workshop org creation (builder only)
+        id: wait_org
+        if: steps.inputs.outputs.agent == 'builder' && steps.check_org.outputs.exists != 'true'
+        run: |
+          WORKSHOP_ID="${{ steps.check_org.outputs.workshop_id }}"
+          RUN_ID="${{ steps.provision_org.outputs.run_id }}"
+
+          echo "Waiting for workshop org: $WORKSHOP_ID (action run: $RUN_ID)"
+
+          for i in {1..30}; do
+            echo "Attempt $i/30..."
+
+            run_response=$(curl -s -X GET \
+              "${{ env.PORT_API_URL }}/actions/runs/$RUN_ID" \
+              -H "Authorization: Bearer ${{ steps.port_token.outputs.token }}")
+
+            STATUS=$(echo $run_response | jq -r '.run.status')
+            echo "Status: $STATUS"
+
+            if [ "$STATUS" == "SUCCESS" ]; then
+              echo "Workshop org created successfully"
+              exit 0
+            elif [ "$STATUS" == "FAILURE" ]; then
+              echo "Error: SSA failed"
+              echo "$run_response" | jq .
+              exit 1
+            fi
+
+            sleep 10
+          done
+
+          echo "Error: Timeout waiting for workshop org"
+          exit 1
+
+      - name: Fetch workshop org credentials (builder only)
+        id: fetch_creds
+        if: steps.inputs.outputs.agent == 'builder'
+        run: |
+          WORKSHOP_ID="${{ steps.check_org.outputs.workshop_id }}"
+
+          echo "Fetching credentials for: $WORKSHOP_ID"
+
+          response=$(curl -s -X GET \
+            "${{ env.PORT_API_URL }}/blueprints/workshop_organization/entities/$WORKSHOP_ID" \
+            -H "Authorization: Bearer ${{ steps.port_token.outputs.token }}")
+
+          if echo "$response" | jq -e '.ok == false' > /dev/null 2>&1; then
+            echo "Error: Failed to fetch entity"
+            echo "$response" | jq .
+            exit 1
+          fi
+
+          CLIENT_ID=$(echo $response | jq -r '.entity.properties.client_id')
+          CLIENT_SECRET=$(echo $response | jq -r '.entity.properties.client_secret')
+          USER_EMAIL=$(echo $response | jq -r '.entity.properties.user_emails[0]')
+          USER_PASSWORD=$(echo $response | jq -r '.entity.properties.users_password')
+          ORG_ID=$(echo $response | jq -r '.entity.relations.organization')
+
+          if [ "$CLIENT_ID" == "null" ] || [ -z "$CLIENT_ID" ]; then
+            echo "Error: client_id not found"
+            exit 1
+          fi
+
+          echo "Credentials retrieved for org: $ORG_ID"
+
+          echo "::add-mask::$CLIENT_SECRET"
+          echo "::add-mask::$USER_PASSWORD"
+
+          echo "client_id=$CLIENT_ID" >> $GITHUB_OUTPUT
+          echo "client_secret=$CLIENT_SECRET" >> $GITHUB_OUTPUT
+          echo "user_email=$USER_EMAIL" >> $GITHUB_OUTPUT
+          echo "user_password=$USER_PASSWORD" >> $GITHUB_OUTPUT
+          echo "org_url=https://app.getport.io/organization/$ORG_ID" >> $GITHUB_OUTPUT
+          echo "workshop_id=$WORKSHOP_ID" >> $GITHUB_OUTPUT
+
+          # Get access token for the workshop org (for remote MCP)
+          TOKEN_RESPONSE=$(curl -s -X POST "https://api.getport.io/v1/auth/access_token" \
+            -H "Content-Type: application/json" \
+            -d "{\"clientId\":\"$CLIENT_ID\",\"clientSecret\":\"$CLIENT_SECRET\"}")
+
+          WORKSHOP_TOKEN=$(echo $TOKEN_RESPONSE | jq -r '.accessToken')
+          if [ "$WORKSHOP_TOKEN" == "null" ] || [ -z "$WORKSHOP_TOKEN" ]; then
+            echo "Error: Failed to get workshop org access token"
+            echo "$TOKEN_RESPONSE"
+            exit 1
+          fi
+          echo "::add-mask::$WORKSHOP_TOKEN"
+          echo "workshop_token=$WORKSHOP_TOKEN" >> $GITHUB_OUTPUT
+          echo "Got access token for workshop org"
+
+      - name: Write credentials.json (builder only)
+        if: steps.inputs.outputs.agent == 'builder'
+        run: |
+          SESSION_DIR="sessions/${{ steps.inputs.outputs.session_id }}"
+          cat > "${SESSION_DIR}/credentials.json" << EOF
+          {
+            "org_url": "${{ steps.fetch_creds.outputs.org_url }}",
+            "org_id": "${{ steps.fetch_creds.outputs.workshop_id }}",
+            "login_email": "${{ steps.fetch_creds.outputs.user_email }}",
+            "login_password": "${{ steps.fetch_creds.outputs.user_password }}",
+            "what_was_built": []
+          }
+          EOF
+          echo "Written credentials.json to ${SESSION_DIR}/credentials.json"
+
+      # ============================================
+      # Solution-Dynamic Agent: Port MCP for knowledge base
+      # ============================================
+      - name: Create MCP config for solution-dynamic
+        if: steps.inputs.outputs.agent == 'solution-dynamic'
+        run: |
+          cat > /tmp/port-mcp-config.json << EOF
+          {
+            "mcpServers": {
+              "port": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "mcp-remote",
+                  "https://mcp.port.io/v1",
+                  "--header",
+                  "Authorization: Bearer ${{ steps.port_token.outputs.token }}",
+                  "--header",
+                  "x-read-only-mode: 1"
+                ]
+              }
+            }
+          }
+          EOF
+
+      # ============================================
+      # Builder Agent: Workshop Org + Pages MCP
+      # ============================================
+      # Setup Pages MCP (Python-based) for builder agent
+      - name: Setup Python and uv (builder only)
+        if: steps.inputs.outputs.agent == 'builder'
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Clone and setup Pages MCP (builder only)
+        if: steps.inputs.outputs.agent == 'builder'
+        run: |
+          # Use branch with create_dashboard support
+          git clone -b feature/dashboard-wrapper-support https://${{ secrets.PORT_LABS_PAT }}@github.com/port-labs/product-exp-pages-mcp.git /tmp/pages-mcp
+          cd /tmp/pages-mcp
+          uv sync
+
+      # Create MCP config - Remote Port MCP + Pages MCP
+      - name: Create MCP config with credentials (builder only)
+        if: steps.inputs.outputs.agent == 'builder'
+        run: |
+          cat > /tmp/port-mcp-config.json << EOF
+          {
+            "mcpServers": {
+              "port": {
+                "command": "npx",
+                "args": [
+                  "-y",
+                  "mcp-remote",
+                  "https://mcp.port.io/v1",
+                  "--header",
+                  "Authorization: Bearer ${{ steps.fetch_creds.outputs.workshop_token }}",
+                  "--header",
+                  "x-read-only-mode: 0"
+                ]
+              },
+              "port-pages": {
+                "command": "uv",
+                "args": ["run", "--directory", "/tmp/pages-mcp", "port-pages-mcp"],
+                "env": {
+                  "PORT_CLIENT_ID": "${{ steps.fetch_creds.outputs.client_id }}",
+                  "PORT_CLIENT_SECRET": "${{ steps.fetch_creds.outputs.client_secret }}",
+                  "PORT_REGION": "EU"
+                }
+              }
+            }
+          }
+          EOF
+
+      - name: Run Agent
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.REPO_TOKEN_GITHUB }}
+          # Port MCP + Pages MCP - all tools (including create/update/delete)
+          settings: |
+            {
+              "permissions": {
+                "allow": [
+                  "Read", "Write", "Glob", "Grep", "Bash",
+                  "mcp__port__search_port_knowledge_sources",
+                  "mcp__port__get_blueprints", "mcp__port__get_blueprint", "mcp__port__create_blueprint", "mcp__port__update_blueprint", "mcp__port__delete_blueprint",
+                  "mcp__port__get_entities", "mcp__port__get_entity", "mcp__port__create_entity", "mcp__port__update_entity", "mcp__port__delete_entity",
+                  "mcp__port__get_scorecards", "mcp__port__get_scorecard", "mcp__port__create_scorecard", "mcp__port__update_scorecard", "mcp__port__delete_scorecard",
+                  "mcp__port__get_actions", "mcp__port__get_action", "mcp__port__create_action", "mcp__port__update_action", "mcp__port__delete_action",
+                  "mcp__port__invoke_ai_agent",
+                  "mcp__port-pages__list_pages", "mcp__port-pages__get_page", "mcp__port-pages__create_page", "mcp__port-pages__create_dashboard", "mcp__port-pages__update_page", "mcp__port-pages__delete_page",
+                  "mcp__port-pages__add_widget", "mcp__port-pages__update_widget", "mcp__port-pages__delete_widget"
+                ]
+              }
+            }
+          show_full_output: true
+          prompt: |
+            You are running the ${{ steps.inputs.outputs.agent }} agent.
+
+            Session ID: ${{ steps.inputs.outputs.session_id }}
+
+            Follow the agent instructions in .claude/agents/${{ steps.inputs.outputs.agent }}-agent.md
+
+            Additional Context: ${{ steps.inputs.outputs.additional_context }}
+
+            ${{ steps.inputs.outputs.agent == 'builder' && format('
+            ## Target Port Environment
+            The workshop org has been provisioned. You are connected via Port MCP.
+            - Org URL: {0}
+            - Workshop ID: {1}
+            - User Email: {2}
+
+            **IMPORTANT**: This is an AUTONOMOUS agent run. Do NOT ask questions or wait for user input.
+            Read the use-cases.json file and BUILD everything specified in it automatically.
+            Create blueprints, entities, scorecards, and dashboards as defined in the use cases.
+            Write build-log.json and credentials.json when done.
+
+            Use Port MCP tools (mcp__port__*) for blueprints, entities, scorecards, actions.
+            Use Pages MCP tools (mcp__port-pages__*) for dashboards - especially create_dashboard which handles the wrapper structure automatically.
+            ', steps.fetch_creds.outputs.org_url, steps.fetch_creds.outputs.workshop_id, steps.fetch_creds.outputs.user_email) || '' }}
+          claude_args: "${{ (steps.inputs.outputs.agent == 'builder' || steps.inputs.outputs.agent == 'solution-dynamic') && '--mcp-config /tmp/port-mcp-config.json --max-turns 50' || '--max-turns 30' }}"
+
+      - name: Commit outputs to session branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Pull latest changes from remote to avoid non-fast-forward issues
+          git fetch origin ${{ steps.inputs.outputs.branch }} || true
+          git pull origin ${{ steps.inputs.outputs.branch }} --rebase || true
+
+          # Add all session files
+          git add sessions/${{ steps.inputs.outputs.session_id }}/ || true
+
+          # Check if there are changes to commit
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "[${{ steps.inputs.outputs.agent }}-agent] Output for session ${{ steps.inputs.outputs.session_id }}"
+            git push origin ${{ steps.inputs.outputs.branch }}
+          fi
+
+      - name: Write completion marker
+        run: |
+          echo '{"status":"complete","agent":"${{ steps.inputs.outputs.agent }}","timestamp":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}' > sessions/${{ steps.inputs.outputs.session_id }}/.agent-status-${{ steps.inputs.outputs.agent }}.json
+          git add sessions/${{ steps.inputs.outputs.session_id }}/.agent-status-${{ steps.inputs.outputs.agent }}.json
+          git commit -m "[${{ steps.inputs.outputs.agent }}-agent] Completion marker" || true
+          git push origin ${{ steps.inputs.outputs.branch }} || true
+
+      - name: Update PR checklist
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.REPO_TOKEN_GITHUB }}
+          script: |
+            const sessionId = '${{ steps.inputs.outputs.session_id }}';
+            const agent = '${{ steps.inputs.outputs.agent }}';
+
+            // Find the PR for this session branch
+            const { data: prs } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head: `${context.repo.owner}:sessions/${sessionId}`,
+              state: 'open'
+            });
+
+            if (prs.length === 0) {
+              console.log('No open PR found for session branch');
+              return;
+            }
+
+            const pr = prs[0];
+            let body = pr.body || '';
+
+            // Checkbox mapping by agent
+            const checkboxMap = {
+              'pm': ['- [ ] Discovery questions answered', '- [ ] User stories generated'],
+              'solution-static': ['- [ ] Implementation scope planned'],
+              'solution-dynamic': ['- [ ] Implementation scope planned'],
+              'builder': ['- [ ] Port environment built']
+            };
+
+            const checkedBox = {
+              'pm': ['- [x] Discovery questions answered', '- [x] User stories generated'],
+              'solution-static': ['- [x] Implementation scope planned'],
+              'solution-dynamic': ['- [x] Implementation scope planned'],
+              'builder': ['- [x] Port environment built']
+            };
+
+            // Check all boxes for this agent
+            let updated = false;
+            if (checkboxMap[agent]) {
+              for (let i = 0; i < checkboxMap[agent].length; i++) {
+                if (body.includes(checkboxMap[agent][i])) {
+                  body = body.replace(checkboxMap[agent][i], checkedBox[agent][i]);
+                  updated = true;
+                }
+              }
+            }
+
+            if (updated) {
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                body: body
+              });
+
+              console.log(`Updated PR #${pr.number} checkboxes for ${agent} agent`);
+            }
+
+      - name: Upload results as artifact (backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-results-${{ steps.inputs.outputs.session_id }}-${{ steps.inputs.outputs.agent }}
+          path: sessions/${{ steps.inputs.outputs.session_id }}/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Create summary
+        if: always()
+        run: |
+          echo "## Agent Run Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Session ID**: ${{ steps.inputs.outputs.session_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Branch**: ${{ steps.inputs.outputs.branch }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Agent**: ${{ steps.inputs.outputs.agent }}-agent" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ steps.inputs.outputs.agent }}" == "builder" ]; then
+            echo "- **Workshop Org**: ${{ steps.fetch_creds.outputs.workshop_id }}" >> $GITHUB_STEP_SUMMARY
+            echo "- **Target Org**: ${{ steps.fetch_creds.outputs.org_url }}" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          OUTPUT_FILE=""
+          case "${{ steps.inputs.outputs.agent }}" in
+            pm) OUTPUT_FILE="user-stories.json" ;;
+            solution-static) OUTPUT_FILE="use-cases.json" ;;
+            solution-dynamic) OUTPUT_FILE="use-cases.json" ;;
+            builder) OUTPUT_FILE="build-report.md" ;;
+          esac
+
+          if [ -f "sessions/${{ steps.inputs.outputs.session_id }}/${OUTPUT_FILE}" ]; then
+            echo "### Output (${OUTPUT_FILE})" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            head -100 "sessions/${{ steps.inputs.outputs.session_id }}/${OUTPUT_FILE}" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi

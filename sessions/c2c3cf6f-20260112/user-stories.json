@@ -1,0 +1,499 @@
+{
+  "session_id": "c2c3cf6f-20260112",
+  "company_name": "Modernizing Medicine (ModMed)",
+  "generated_at": "2026-01-12T00:00:00Z",
+  "discovery_summary": {
+    "tech_stack": [
+      "Terraform",
+      "Terragrunt",
+      "Atlantis",
+      "Kubernetes",
+      "Helm",
+      "Argo CD",
+      "GitHub Actions",
+      "Jenkins (legacy)",
+      "Datadog",
+      "AWS",
+      "GitHub Enterprise"
+    ],
+    "primary_pain_points": [
+      "Terraform complexity barrier - developers struggle to learn and use IaC effectively",
+      "Poor developer experience after platform migration - 'we told them, hey here's terraform, good luck'",
+      "Tool sprawl from multiple acquisitions - inconsistent processes across products",
+      "Mixed self-service maturity - from Jira tickets to PR-based workflows",
+      "Need to abstract infrastructure complexity while keeping Terraform as source of truth",
+      "Manual approval workflows needed for cost-impactful changes",
+      "Cloud operations team overwhelmed with provisioning requests"
+    ],
+    "stakeholders": [
+      "Simon Lacroix - Senior DevOps Engineer (leading cloud initiatives and developer experience)",
+      "Craig Bookwalter - Senior Cloud Services Manager (wants to reduce ops team burden)",
+      "Kirti Patra - DevOps team member (Germany-based, focused on standardization)",
+      "Development teams across multiple acquired products",
+      "Microservices teams (prioritized for initial rollout)"
+    ],
+    "matched_solutions": [
+      "Resource Management",
+      "Engineer Onboarding"
+    ]
+  },
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "Self-Service Database Provisioning with Terraform Abstraction",
+      "story": "As a microservices developer, I want to request and provision RDS databases through a simple form interface so that I can get the infrastructure I need within minutes without learning Terraform or waiting for the cloud team",
+      "addresses_pain": "Terraform complexity barrier - developers struggle to learn and use IaC effectively. Current state: some developers submit Jira tickets, others attempt Terraform PRs with mixed success.",
+      "port_solution": "Resource Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Database Provisioning Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "95%",
+          "description": "Reduce database provisioning from 2-3 days (ticket + manual work) to 15 minutes (self-service)"
+        },
+        {
+          "metric": "Terraform Expertise Requirement",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "80%",
+          "description": "Reduce developers needing Terraform knowledge from 100% to 20% (only platform team)"
+        },
+        {
+          "metric": "Platform Team Ticket Volume",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "40%",
+          "description": "Reduce infrastructure provisioning tickets by 40%"
+        }
+      ],
+      "prerequisites": [
+        "Terraform/Terragrunt modules for RDS provisioning",
+        "GitHub Actions integration for triggering workflows",
+        "Atlantis integration for PR-based terraform apply",
+        "Service catalog with ownership mapping"
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Approval Gates for Cost-Impactful Infrastructure Changes",
+      "story": "As a cloud operations manager, I want automatic approval for small infrastructure changes but require manual review for high-cost requests (e.g., large databases, many terabytes) so that we maintain cost control while enabling self-service",
+      "addresses_pain": "Need for approval workflows - 'there is maybe some other stuff where we want to say, okay, the pull request need to be approved. You cannot just create 100 databases with terra terabyte of data because that is a cost impact'",
+      "port_solution": "Resource Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Cost Overruns",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "75%",
+          "description": "Reduce unplanned infrastructure spend by requiring approval for requests >$500/month"
+        },
+        {
+          "metric": "Approval Turnaround Time",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "60%",
+          "description": "Reduce approval time from 1 day to 2 hours through automated routing"
+        },
+        {
+          "metric": "Auto-Approval Rate",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "70%",
+          "description": "Auto-approve 70% of requests that fall below cost thresholds"
+        }
+      ],
+      "prerequisites": [
+        "Resource cost calculation logic",
+        "Approval workflow integration (GitHub PR reviews or Port native)",
+        "Scorecard rules for auto-approval criteria",
+        "Notification system for approval requests"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Atlantis Pull Request Integration with Port Self-Service",
+      "story": "As a platform engineer maintaining Atlantis workflows, I want Port self-service actions to automatically create PRs that trigger Atlantis plan/apply so that we preserve our existing GitOps workflow while adding a better developer interface",
+      "addresses_pain": "Current PR-based Atlantis workflow must be preserved - 'there might still be pull requests by other people. And so port would need to be able to work through the pull request'",
+      "port_solution": "Resource Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Developer Self-Service Adoption",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "300%",
+          "description": "Increase developers using self-service from 25% to 100% through improved UX"
+        },
+        {
+          "metric": "PR Cycle Time",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Reduce infrastructure PR cycle time from 4 hours to 2 hours with automated PR creation"
+        },
+        {
+          "metric": "Git History Quality",
+          "direction": "neutral",
+          "magnitude": "high",
+          "description": "Maintain full audit trail of infrastructure changes through PRs (no regression)"
+        }
+      ],
+      "prerequisites": [
+        "GitHub Actions integration",
+        "Atlantis webhook configuration",
+        "Port automation workflows for PR lifecycle",
+        "Template repository structure for infrastructure PRs"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Database Resize Self-Service with Auto-Merge",
+      "story": "As a backend developer, I want to request database resizes through Port that automatically create, apply, and merge PRs (for approved sizes) so that I can scale my database in minutes without manual PR management",
+      "addresses_pain": "Simon's request: 'for user resize of database... we don't need to have someone else approving it. I would want the branch to be created, the pull request Atlantis to be applied and then merging the pull request'",
+      "port_solution": "Resource Management",
+      "impact": "Medium",
+      "effort": "L",
+      "kpis": [
+        {
+          "metric": "Database Scaling Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "90%",
+          "description": "Reduce database resize from 2-4 hours (PR + review + apply) to 15 minutes (automated)"
+        },
+        {
+          "metric": "Developer Velocity During Scale Events",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "75%",
+          "description": "Enable developers to handle scaling events during off-hours without waiting for approvals"
+        },
+        {
+          "metric": "Manual PR Review Burden",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Reduce infrastructure PR reviews for routine changes by 50%"
+        }
+      ],
+      "prerequisites": [
+        "Port automation workflows",
+        "Atlantis integration with auto-merge capability",
+        "Scorecard-based approval rules for resize thresholds",
+        "GitHub branch protection rules configuration",
+        "Rollback procedures for failed changes"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Kubernetes and Argo CD Deployment Visibility",
+      "story": "As a microservices developer using Argo CD, I want to see my service's deployment status, pod health, and sync state in Port so that I can troubleshoot deployments without kubectl or asking the platform team",
+      "addresses_pain": "Developers use Helm charts and Argo CD for deployments but lack visibility. Current monitoring (Datadog) doesn't provide deployment-centric views.",
+      "port_solution": "Resource Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Platform Team Support Requests",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "60%",
+          "description": "Reduce 'what's the status of my deployment' questions from 40/week to 15/week"
+        },
+        {
+          "metric": "Deployment Troubleshooting Time",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "70%",
+          "description": "Reduce time to identify deployment issues from 20 minutes to 6 minutes"
+        },
+        {
+          "metric": "Developer Kubectl Access Needs",
+          "direction": "down",
+          "magnitude": "low",
+          "target": "50%",
+          "description": "Reduce developers needing direct Kubernetes access for basic status checks"
+        }
+      ],
+      "prerequisites": [
+        "Kubernetes integration (Port exporter)",
+        "Argo CD integration",
+        "Service catalog with workload mapping",
+        "Datadog integration for logs/metrics linking"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Standardization Scorecards Across Acquired Products",
+      "story": "As a platform engineering lead managing multiple acquired products, I want automated scorecards tracking which services follow our Terragrunt and GitHub Actions standards so that we can prioritize migration efforts and measure standardization progress",
+      "addresses_pain": "Tool sprawl from acquisitions - 'we had a lot of effort to move to GitHub action... we have too many tools for CI CD... there is a push into standardizing'",
+      "port_solution": "Resource Management",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Standardization Compliance",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "150%",
+          "description": "Increase services on standard stack from 30% to 75% within 6 months"
+        },
+        {
+          "metric": "Tool Count",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "40%",
+          "description": "Reduce CI/CD tools from 5 (Jenkins, Bitbucket Pipelines, GitHub Actions, etc.) to 3"
+        },
+        {
+          "metric": "Manual Audit Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "90%",
+          "description": "Eliminate 40 hours/month of manual tracking with real-time scorecards"
+        }
+      ],
+      "prerequisites": [
+        "Service catalog with repository and CI/CD metadata",
+        "GitHub integration for detecting workflows",
+        "Scorecard rules for standard compliance (Terragrunt usage, GitHub Actions presence)",
+        "Dashboard for migration tracking"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "Service Catalog for Multi-Product Environment Discovery",
+      "story": "As a developer joining ModMed or working across acquired products, I want a centralized service catalog showing all microservices with their owners, repositories, and infrastructure so that I can understand our architecture without tribal knowledge",
+      "addresses_pain": "Multiple acquired products with different systems - 'Craig probably talked about the different system, different infrastructure that we have and all the variety'",
+      "port_solution": "Engineer Onboarding",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Time to Find Service Owner",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "90%",
+          "description": "Reduce time to find service owner from 30 minutes (Slack threads) to 30 seconds (catalog search)"
+        },
+        {
+          "metric": "Cross-Product Service Discovery",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "100%",
+          "description": "Enable 100% visibility into services across all acquired products (currently fragmented)"
+        },
+        {
+          "metric": "Onboarding Time for New Developers",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "40%",
+          "description": "Reduce time to understand service landscape from 2 weeks to 1 week"
+        }
+      ],
+      "prerequisites": [
+        "GitHub integration for repository discovery",
+        "Team/ownership data source (GitHub teams, HR system, or manual input)",
+        "Infrastructure metadata from Terraform state",
+        "Service blueprint design"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Infrastructure as Code Transparency and Direct Editing",
+      "story": "As a platform engineer, I want Port to show me the underlying Terraform/Terragrunt code for any provisioned resource with a link to edit it directly so that I can handle edge cases that don't fit self-service templates",
+      "addresses_pain": "Simon's requirement: 'whatever we would create with ports, I would expect that we can have a terragrant file or something that we can just iterate on if we need details... 90 percent of the work by themselves, but we know there is always edge cases'",
+      "port_solution": "Resource Management",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Edge Case Resolution Time",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Reduce time for platform team to handle custom requests from 2 hours to 1 hour"
+        },
+        {
+          "metric": "Self-Service Coverage",
+          "direction": "up",
+          "magnitude": "low",
+          "target": "10%",
+          "description": "Increase infrastructure changes handled through Port (including direct IaC edits) from 60% to 70%"
+        },
+        {
+          "metric": "Context Switching",
+          "direction": "down",
+          "magnitude": "low",
+          "target": "30%",
+          "description": "Reduce time spent hunting for terraform code from 10 min to 7 min per edge case"
+        }
+      ],
+      "prerequisites": [
+        "Repository structure metadata in catalog",
+        "Deep links to GitHub file paths",
+        "Terraform state tracking integration",
+        "Clear mapping between Port entities and IaC files"
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "Monolith-to-Microservices Migration Tracking",
+      "story": "As an engineering manager overseeing the monolith to microservices migration, I want dashboards showing which services have migrated to the standard stack (Terragrunt, GitHub Actions, Argo CD) so that I can report progress to leadership and identify teams needing support",
+      "addresses_pain": "Prioritization challenge - 'we would always prioritize the standard. So microservices et cetera. And then if we can fit the monolith team, we would look into it'",
+      "port_solution": "Resource Management",
+      "impact": "Medium",
+      "effort": "S",
+      "kpis": [
+        {
+          "metric": "Migration Progress Visibility",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "100%",
+          "description": "Provide real-time migration tracking replacing manual monthly reports"
+        },
+        {
+          "metric": "Reporting Time to Leadership",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "85%",
+          "description": "Reduce time to create migration status reports from 4 hours to 30 minutes"
+        },
+        {
+          "metric": "Team Prioritization Accuracy",
+          "direction": "up",
+          "magnitude": "low",
+          "target": "40%",
+          "description": "Improve identification of teams needing migration support through data-driven insights"
+        }
+      ],
+      "prerequisites": [
+        "Service catalog with migration status properties",
+        "Scorecard for 'standard stack compliance'",
+        "Dashboard with team-level aggregation",
+        "GitHub and infrastructure integrations for data collection"
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "Developer Onboarding Portal with Infrastructure Context",
+      "story": "As a new engineer in my first week, I want a personalized homepage showing my team's services, how to provision my first database, and links to our standards documentation so that I don't need to ask 'we told them, hey here's terraform, good luck'",
+      "addresses_pain": "Poor developer experience after platform migration - 'for one of the product, we just move away from a platform as a service. We did a nice UI that cli, everything was great. And then we told them, hey here's, terraform, good luck'",
+      "port_solution": "Engineer Onboarding",
+      "impact": "High",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Time to First Infrastructure Change",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "70%",
+          "description": "Reduce new developer time to provision first resource from 1 week to 2 days"
+        },
+        {
+          "metric": "Onboarding Support Questions",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Reduce 'how do I...' Slack questions from new hires by 50%"
+        },
+        {
+          "metric": "Developer Confidence",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "60%",
+          "description": "Increase developer-reported confidence in infrastructure self-service from week 1 surveys"
+        }
+      ],
+      "prerequisites": [
+        "Service catalog with team relationships",
+        "Self-service actions for common tasks (database, secrets, etc.)",
+        "Documentation integration (wiki, Confluence)",
+        "Personalized homepage configuration"
+      ]
+    },
+    {
+      "id": "US-011",
+      "title": "Terraform Module Catalog with Usage Examples",
+      "story": "As a microservices developer who occasionally needs to edit Terraform, I want a searchable catalog of our Terragrunt modules with usage examples and parameters so that I can use our standardized components without reading all the source code",
+      "addresses_pain": "Terraform complexity and lack of standardization - developers struggle with 'how to do things the right way' when self-service templates don't cover their needs",
+      "port_solution": "Engineer Onboarding",
+      "impact": "Medium",
+      "effort": "M",
+      "kpis": [
+        {
+          "metric": "Terraform Module Reuse Rate",
+          "direction": "up",
+          "magnitude": "high",
+          "target": "50%",
+          "description": "Increase usage of standard modules from 60% to 90% of infrastructure code"
+        },
+        {
+          "metric": "Custom Terraform Code",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "40%",
+          "description": "Reduce one-off Terraform patterns by encouraging module adoption"
+        },
+        {
+          "metric": "Developer Time Finding Modules",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "75%",
+          "description": "Reduce time to find the right module from 30 minutes to 7 minutes"
+        }
+      ],
+      "prerequisites": [
+        "Terraform module repository structure",
+        "Module metadata (README, examples, parameters)",
+        "Blueprint for 'terraform_module' entities",
+        "GitHub integration for module discovery"
+      ]
+    },
+    {
+      "id": "US-012",
+      "title": "Multi-Region Infrastructure Provisioning Workflow",
+      "story": "As a platform engineer managing AWS multi-region infrastructure, I want self-service actions that provision resources consistently across regions using our Terragrunt configuration so that developers can deploy globally without understanding regional complexity",
+      "addresses_pain": "Standardization and abstraction needs - developers should provision infrastructure without deep terraform or multi-region AWS knowledge",
+      "port_solution": "Resource Management",
+      "impact": "Medium",
+      "effort": "L",
+      "kpis": [
+        {
+          "metric": "Multi-Region Deployment Time",
+          "direction": "down",
+          "magnitude": "high",
+          "target": "80%",
+          "description": "Reduce time to provision service in new region from 2 days to 4 hours"
+        },
+        {
+          "metric": "Regional Configuration Errors",
+          "direction": "down",
+          "magnitude": "medium",
+          "target": "70%",
+          "description": "Reduce misconfigurations from 10/month to 3/month through standardized workflows"
+        },
+        {
+          "metric": "Global Service Coverage",
+          "direction": "up",
+          "magnitude": "medium",
+          "target": "50%",
+          "description": "Increase services deployed to multiple regions from 20% to 30%"
+        }
+      ],
+      "prerequisites": [
+        "Terragrunt multi-region configuration",
+        "AWS account structure and region strategy",
+        "Region-aware self-service actions",
+        "Cost tracking per region",
+        "Compliance rules per region (e.g., data residency)"
+      ]
+    }
+  ]
+}

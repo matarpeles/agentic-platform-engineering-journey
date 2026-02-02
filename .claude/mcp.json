@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "port": {
+      "command": "npx",
+      "args": ["-y", "@port-labs/port-mcp-server"],
+      "env": {
+        "PORT_CLIENT_ID": "${PORT_CLIENT_ID}",
+        "PORT_CLIENT_SECRET": "${PORT_CLIENT_SECRET}"
+      }
+    },
+    "kappa": {
+      "command": "node",
+      "args": ["./mcp-servers/kappa/index.js"],
+      "env": {
+        "KAPPA_API_KEY": "${KAPPA_API_KEY}"
+      }
+    },
+    "google-docs": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/google-docs-mcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "${GOOGLE_APPLICATION_CREDENTIALS}"
+      }
+    },
+    "google-sheets": {
+      "command": "npx",
+      "args": ["-y", "@anthropic/google-sheets-mcp"],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "${GOOGLE_APPLICATION_CREDENTIALS}"
+      }
+    }
+  }
+}

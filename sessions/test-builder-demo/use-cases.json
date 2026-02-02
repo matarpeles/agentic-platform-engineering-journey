@@ -1,0 +1,55 @@
+{
+  "session_id": "test-builder-demo",
+  "company_name": "Demo Company",
+  "generated_at": "2025-01-11T12:00:00Z",
+  "use_cases": [
+    {
+      "id": "UC-001",
+      "story_id": "US-001",
+      "title": "Service Catalog with Ownership",
+      "description": "Central catalog of all services with clear ownership and team assignments",
+      "components": {
+        "blueprints": ["team", "service"],
+        "scorecards": ["production-readiness"],
+        "actions": ["scaffold-service"],
+        "pages": [
+          {
+            "identifier": "service-overview",
+            "title": "Service Overview",
+            "type": "dashboard",
+            "widgets": [
+              {
+                "type": "entities-number-chart",
+                "title": "Total Services",
+                "blueprint": "service",
+                "func": "count"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Services by Team",
+                "blueprint": "service",
+                "property": "team"
+              },
+              {
+                "type": "entities-pie-chart",
+                "title": "Services by Lifecycle",
+                "blueprint": "service",
+                "property": "lifecycle"
+              },
+              {
+                "type": "table-entities-explorer",
+                "title": "All Services",
+                "blueprint": "service"
+              }
+            ]
+          }
+        ]
+      },
+      "roi_hint": {
+        "kpi": "Time to find service owner",
+        "expected_improvement": "90%",
+        "rationale": "Single source of truth eliminates searching through wikis and Slack"
+      }
+    }
+  ]
+}

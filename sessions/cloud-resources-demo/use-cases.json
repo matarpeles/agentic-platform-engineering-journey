@@ -1,0 +1,97 @@
+{
+  "use_cases": [
+    {
+      "id": "UC-001",
+      "title": "Cloud Resources Management",
+      "description": "Cloud resource catalog with self-service provisioning and cost visibility",
+      "components": {
+        "blueprints": ["cloudResource", "environment", "cloudResourceCatalog"],
+        "scorecards": [],
+        "actions": ["create-s3-bucket", "provision-rds", "request-ec2-instance"],
+        "dashboard": {
+          "identifier": "cloud-resources",
+          "title": "Cloud Resources & Catalog",
+          "description": "Cloud resource data, cost visibility, and self-service provisioning",
+          "icon": "Cloud",
+          "widgets": [
+            {
+              "type": "table-entities-explorer",
+              "title": "Cloud Resources",
+              "icon": "Cloud",
+              "blueprint": "cloudResource",
+              "description": "All cloud resources across accounts",
+              "row": 0
+            },
+            {
+              "type": "action-card-widget",
+              "title": "Provision Cloud Resources",
+              "icon": "Bolt",
+              "actions": ["create-s3-bucket", "provision-rds", "request-ec2-instance"],
+              "row": 1
+            },
+            {
+              "type": "links-widget",
+              "title": "Explore Resources",
+              "icon": "Stack",
+              "description": "Quick navigation",
+              "links": [
+                {"icon": "Cloud", "title": "Cloud Accounts", "url": "#/cloud-accounts"},
+                {"icon": "Environment", "title": "Environments", "url": "#/environments"},
+                {"icon": "Servicenow", "title": "Resource Catalog", "url": "#/catalog"}
+              ],
+              "row": 1
+            },
+            {
+              "type": "bar-chart",
+              "title": "Resources by Region",
+              "icon": "Cloud",
+              "blueprint": "cloudResource",
+              "property": "region",
+              "description": "Distribution across AWS regions",
+              "row": 2
+            },
+            {
+              "type": "entities-pie-chart",
+              "title": "Resources by Type",
+              "icon": "Pie",
+              "blueprint": "cloudResource",
+              "property": "kind",
+              "description": "Breakdown by resource type",
+              "row": 2
+            },
+            {
+              "type": "table-entities-explorer",
+              "title": "Resource Catalog",
+              "icon": "Servicenow",
+              "blueprint": "cloudResourceCatalog",
+              "description": "Pre-approved resources for self-service",
+              "row": 3
+            },
+            {
+              "type": "table-entities-explorer",
+              "title": "Environments",
+              "icon": "Environment",
+              "blueprint": "environment",
+              "description": "Available environments per cloud account",
+              "row": 4
+            },
+            {
+              "type": "action-runs-table-widget",
+              "title": "S3 Bucket Provisioning History",
+              "icon": "S3",
+              "action": "create-s3-bucket",
+              "row": 5
+            },
+            {
+              "type": "action-runs-table-widget",
+              "title": "RDS Provisioning History",
+              "icon": "AmazonRDS",
+              "action": "provision-rds",
+              "row": 5
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
